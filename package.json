@@ -1,0 +1,36 @@
+{
+  "name": "sitespeed-webservice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Asynchronous Sitespeed.io execution API backed by MongoDB.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node dist/start.js",
+    "start:api": "node dist/api.js",
+    "start:worker": "node dist/worker.js",
+    "dev": "tsx watch src/api.ts",
+    "dev:worker": "tsx watch src/worker.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fastify/type-provider-typebox": "^5.1.0",
+    "@sinclair/typebox": "^0.34.33",
+    "dotenv": "^16.5.0",
+    "fastify": "^5.4.0",
+    "ipaddr.js": "^2.2.0",
+    "mongodb": "^6.18.0",
+    "pino": "^9.7.0",
+    "sitespeed.io": "^42.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
+  }
+}
