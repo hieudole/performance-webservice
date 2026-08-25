@@ -31,6 +31,7 @@ export class SitespeedExecutionError extends Error {
 
 export interface DefaultSitespeedRunnerOptions {
   executable: string;
+  xvfb?: boolean;
 }
 
 export class DefaultSitespeedRunner implements SitespeedRunner {
@@ -68,6 +69,7 @@ export class DefaultSitespeedRunner implements SitespeedRunner {
         : request.configuration.connectivity.profile;
       args.push('--connectivity', profile);
     }
+    if (this.options.xvfb ?? process.platform === 'linux') args.push('--xvfb');
     args.push(request.url);
 
     const exitCode = await this.spawnSitespeed(args);

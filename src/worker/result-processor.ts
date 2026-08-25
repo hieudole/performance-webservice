@@ -24,9 +24,12 @@ export class ResultProcessor {
 
   constructor(
     private readonly repository: ResultRepository,
-    private readonly config: Pick<AppConfig, 'resultStoragePath' | 'sitespeedBin' | 'serviceVersion' | 'sitespeedVersion' | 'ssrfDnsTimeoutMs' | 'workerHeartbeatIntervalMs'>,
+    private readonly config: Pick<AppConfig, 'resultStoragePath' | 'sitespeedBin' | 'sitespeedXvfb' | 'serviceVersion' | 'sitespeedVersion' | 'ssrfDnsTimeoutMs' | 'workerHeartbeatIntervalMs'>,
     private readonly workerId: string,
-    private readonly runner: SitespeedRunner = new DefaultSitespeedRunner({ executable: config.sitespeedBin }),
+    private readonly runner: SitespeedRunner = new DefaultSitespeedRunner({
+      executable: config.sitespeedBin,
+      xvfb: config.sitespeedXvfb
+    }),
     private readonly artifactStorage: ArtifactStorage = new LocalArtifactStorage(path.resolve(config.resultStoragePath, 'artifacts'))
   ) {
     this.reader = new SitespeedResultReader({ dnsTimeoutMs: config.ssrfDnsTimeoutMs });

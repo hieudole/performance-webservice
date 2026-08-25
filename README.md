@@ -107,5 +107,6 @@ See [.env.example](.env.example). Important defaults are:
 - `ALLOW_CONCURRENT_RESULTS_PER_TASK=false`
 - `RESULT_STORAGE_PATH=./result-storage`
 - `SITESPEED_BIN=sitespeed.io`
+- `SITESPEED_XVFB=true` on Linux by default; set it to `false` when a display server is already available
 
 Run `npm test` for the unit tests and `npm run build` for the TypeScript compile check.

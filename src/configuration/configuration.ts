@@ -21,6 +21,7 @@ export interface AppConfig {
   resultStoragePath: string;
   sitespeedBin: string;
   sitespeedVersion: string;
+  sitespeedXvfb: boolean;
   ssrfDnsTimeoutMs: number;
 }
 
@@ -71,6 +72,7 @@ export function loadConfig(): AppConfig {
     resultStoragePath: getString('RESULT_STORAGE_PATH', './result-storage'),
     sitespeedBin: getString('SITESPEED_BIN', 'sitespeed.io'),
     sitespeedVersion: getString('SITESPEED_VERSION', '42.x'),
+    sitespeedXvfb: getBoolean('SITESPEED_XVFB', process.platform === 'linux'),
     ssrfDnsTimeoutMs: getPositiveInteger('SSRF_DNS_TIMEOUT_MS', 3000)
   };
 }
