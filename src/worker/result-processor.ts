@@ -188,14 +188,7 @@ function installedVersion(packageName: string): string | undefined {
     const packageJson = require(`${packageName}/package.json`) as { version?: unknown };
     return typeof packageJson.version === 'string' ? packageJson.version : undefined;
   } catch {
-    if (packageName !== 'browsertime') return undefined;
-    try {
-      const sitespeedEntry = require.resolve('sitespeed.io') as string;
-      const packageJson = require(path.resolve(path.dirname(sitespeedEntry), '..', 'node_modules', 'browsertime', 'package.json')) as { version?: unknown };
-      return typeof packageJson.version === 'string' ? packageJson.version : undefined;
-    } catch {
-      return undefined;
-    }
+    return undefined;
   }
 }
 

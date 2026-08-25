@@ -17,12 +17,16 @@ There is no `Run` resource endpoint. A `Result` owns the execution lifecycle, no
 - Node.js 20+ (Node.js LTS recommended)
 - MongoDB 6+
 - Chrome/Chromium available to Sitespeed.io
+- Sitespeed.io CLI 42.x available on `PATH` (for example, `npm install -g sitespeed.io@42`)
 
 ## Run locally
 
 ```powershell
 Copy-Item .env.example .env
 npm install
+
+# Install the Sitespeed.io CLI separately if it is not already available on PATH.
+npm install -g sitespeed.io@42
 
 # API + worker
 npm start

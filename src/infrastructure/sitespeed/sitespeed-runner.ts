@@ -1,10 +1,8 @@
+import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { TaskConfiguration } from '../../domain/task.js';
-
-const require = createRequire(import.meta.url);
 
 export interface SitespeedRunRequest {
   resultId: string;
@@ -104,15 +102,60 @@ export class DefaultSitespeedRunner implements SitespeedRunner {
   }
 
   private resolveCommand(): { executable: string; arguments: string[] } {
-    const configuredExecutable = this.options.executable.toLowerCase();
-    const isDefaultSitespeed = configuredExecutable === 'sitespeed.io' || configuredExecutable === 'sitespeed.io.cmd';
-    if (process.platform === 'win32' && isDefaultSitespeed) {
-      // Windows cannot spawn npm's .cmd shim directly with shell=false. Run the
-      // Sitespeed CLI JavaScript entrypoint with the current Node executable.
-      const packageMain = require.resolve('sitespeed.io');
-      const cliPath = path.resolve(path.dirname(packageMain), '..', 'bin', 'sitespeed.js');
-      return { executable: process.execPath, arguments: [cliPath] };
+    const configuredExecutable = this.options.executable.trim();
+    if (!configuredExecutable) {
+      throw new SitespeedExecutionError('SITESPEED_BIN must point to a Sitespeed.io CLI executable.');
     }
-    return { executable: this.options.executable, arguments: [] };
+
+    if (process.platform === 'win32') {
+      const cliScript = resolveWindowsSitespeedCli(configuredExecutable);
+      if (cliScript) {
+        // npm exposes global packages through .cmd/.ps1 shims on Windows. Run
+        // the package's CLI entrypoint directly so no shell is required.
+        return { executable: process.execPath, arguments: [cliScript] };
+      }
+    }
+
+    return { executable: configuredExecutable, arguments: [] };
   }
+}
+
+function resolveWindowsSitespeedCli(configuredExecutable: string): string | undefined {
+  const resolvedExecutable = findWindowsExecutable(configuredExecutable);
+  const executableName = path.basename(resolvedExecutable ?? configuredExecutable).toLowerCase();
+
+  if (executableName.endsWith('.js')) {
+    const cliPath = path.resolve(resolvedExecutable ?? configuredExecutable);
+    return existsSync(cliPath) ? cliPath : undefined;
+  }
+
+  if (!['sitespeed.io', 'sitespeed.io.cmd', 'sitespeed.io.ps1'].includes(executableName)) {
+    return undefined;
+  }
+
+  const commandDirectory = path.dirname(resolvedExecutable ?? path.resolve(configuredExecutable));
+  const candidates = [
+    // Global npm installation: <npm-bin>/node_modules/sitespeed.io/bin/sitespeed.js
+    path.resolve(commandDirectory, 'node_modules', 'sitespeed.io', 'bin', 'sitespeed.js'),
+    // Local npm installation: <project>/node_modules/.bin/sitespeed.io.cmd
+    path.resolve(commandDirectory, '..', 'sitespeed.io', 'bin', 'sitespeed.js')
+  ];
+  return candidates.find((candidate) => existsSync(candidate));
+}
+
+function findWindowsExecutable(command: string): string | undefined {
+  const hasDirectory = path.isAbsolute(command) || command.includes('\\') || command.includes('/');
+  const candidates: string[] = [];
+  const extensions = ['', '.cmd', '.exe', '.bat', '.ps1'];
+
+  if (hasDirectory) {
+    for (const extension of extensions) candidates.push(`${command}${extension}`);
+  } else {
+    for (const directory of (process.env.PATH ?? '').split(path.delimiter)) {
+      if (!directory) continue;
+      for (const extension of extensions) candidates.push(path.join(directory, `${command}${extension}`));
+    }
+  }
+
+  return candidates.find((candidate) => existsSync(candidate));
 }
